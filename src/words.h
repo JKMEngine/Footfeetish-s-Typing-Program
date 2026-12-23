@@ -1,7 +1,12 @@
-// Word data derived from SCOWL, Copyright 2000-2011 by Kevin Atkinson.
-// Used under the SCOWL licence; see THIRD_PARTY.txt.
+// words.h - everyday English words.
+// To add your own word, put it in a list in quotes, followed by a comma: "example",
+// Use only letters a to z.
+//
+// Word data derived from SCOWL, Copyright 2000-2011 by Kevin Atkinson; see THIRD_PARTY.txt.
 #pragma once
-static const char* const kCommonWords[] = {
+
+// The most common English words, used by the "words" mode.
+inline const char* const commonWords[] = {
     "the","be","to","of","and","a","in","that","have","it","for","not","on","with","he","as","you","do","at",
     "this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would",
     "there","their","what","so","up","out","if","about","who","get","which","go","me","when","make","can",
@@ -25,7 +30,9 @@ static const char* const kCommonWords[] = {
     "appear","road","map","rain","rule","govern","pull","cold","notice","voice","unit","power","town","fine",
     "drive","quick",
 };
-static const char* const kWords[] = {
+
+// A larger list, used by "weak keys", "key drill" and the lessons.
+inline const char* const everydayWords[] = {
     "abilities","ability","able","about","above","absence","absolute","abuse","academic","accept","accepted",
     "accepting","accepts","access","accident","accord","accorded","according","accords","account","accounts",
     "accuracy","accurate","achieve","achieved","achieves","achieving","acquire","acquired","acquires",

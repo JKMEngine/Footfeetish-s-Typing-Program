@@ -1,5 +1,6 @@
 // canvas.h - drawing helpers: text, shapes, icons and buttons.
-// Screens call these instead of GDI+ directly, so every element looks and behaves the same.
+// GDI+ is the drawing library that comes with Windows. The pages in screens.h use the simpler
+// functions below instead of GDI+ itself, so every button and text looks the same.
 #pragma once
 #include <functional>
 #include <memory>
@@ -73,12 +74,14 @@ public:
 
     // ---- shapes ----
 
-    void round(const RectF& r, float rad, ARGB fill) {
+    // A filled rectangle with rounded corners.
+    void box(const RectF& r, float rad, ARGB fill) {
         Gdiplus::GraphicsPath p;
         outline(p, r, rad);
         Gdiplus::SolidBrush b{Gdiplus::Color(fill)};
         g.FillPath(&b, &p);
     }
+    // Only the outline of a rounded rectangle.
     void border(const RectF& r, float rad, ARGB color, float w = 1.5f) {
         Gdiplus::GraphicsPath p;
         outline(p, r, rad);
@@ -157,7 +160,7 @@ public:
     // Filled button. Use at most one primary button per screen.
     void button(const RectF& r, const std::wstring& label, bool primary, std::function<void()> action, ARGB ink = theme::sub) {
         const bool hot = hit(r, std::move(action));
-        round(r, theme::radius, primary ? (hot ? theme::text : theme::sub) : hot ? theme::raised : theme::panel);
+        box(r, theme::radius, primary ? (hot ? theme::text : theme::sub) : hot ? theme::raised : theme::panel);
         text(label, r, theme::fontBody, primary ? theme::panel : hot ? theme::text : ink, Align::Center);
     }
 

@@ -1,6 +1,8 @@
-// main.cpp - the Windows part: creates the window and passes on input, timers and painting.
+// main.cpp - the program starts here (see wWinMain at the bottom).
+// This file talks to Windows: it opens the window and reports key presses, mouse clicks and timers.
+// You rarely need to change it.
 //
-// How a key press travels: WM_CHAR -> typeChar() in app.h -> Run::type() in core.h
+// How a key press travels: WM_CHAR -> typeCharacter() in app.h -> TypingRound::type() in typing_round.h
 //                          -> redraw() -> WM_PAINT -> drawApp() in screens.h
 #include "screens.h"
 #include <windowsx.h>
@@ -76,7 +78,7 @@ void moveFocus(int dx, int dy) {
         }
         pointer.focus = found;
     }
-    distractionFree = false;
+    menusHidden = false;
     redraw();
 }
 
@@ -84,17 +86,17 @@ void moveFocus(int dx, int dy) {
 bool controlKey(WPARAM key) {
     switch (key) {
         case VK_TAB:
-        case VK_ESCAPE: pointer.focus = -1; newRun(); return true;
+        case VK_ESCAPE: pointer.focus = -1; startRound(); return true;
         case VK_RETURN:
             if (pointer.focus >= 0) activate(size_t(pointer.focus));
-            else if (screen == Results) advance();
+            else if (screen == Results) continueAfterResults();
             return true;
         case VK_LEFT:  moveFocus(-1, 0); return true;
         case VK_RIGHT: moveFocus(1, 0); return true;
         case VK_UP:    moveFocus(0, -1); return true;
         case VK_DOWN:  moveFocus(0, 1); return true;
         case VK_BACK:
-            if (screen == Typing) GetKeyState(VK_CONTROL) < 0 ? run.backspaceWord() : run.backspace();
+            if (screen == Typing) GetKeyState(VK_CONTROL) < 0 ? currentRound.backspaceWord() : currentRound.backspace();
             redraw();
             return true;
     }
@@ -121,14 +123,14 @@ LRESULT CALLBACK windowProc(HWND h, UINT message, WPARAM wp, LPARAM lp) {
             return 0;
         }
         case WM_TIMER:
-            if (wp == kAnimationTimer) redraw(); else tick();
+            if (wp == kAnimationTimer) redraw(); else onClockTick();
             return 0;
 
         case WM_KEYDOWN: swallowChar = controlKey(wp); return 0;
         case WM_CHAR:
             // Bit 30 of lp is set for auto-repeat, so holding a key counts once.
             // Characters outside ASCII are passed on as a wrong key.
-            if (!swallowChar && screen == Typing && wp >= 32 && wp != 127 && !(lp & (1 << 30))) typeChar(wp < 127 ? char(wp) : '\x01');
+            if (!swallowChar && screen == Typing && wp >= 32 && wp != 127 && !(lp & (1 << 30))) typeCharacter(wp < 127 ? char(wp) : '\x01');
             return 0;
 
         case WM_MOUSEMOVE:
@@ -137,7 +139,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT message, WPARAM wp, LPARAM lp) {
             const PointF at((GET_X_LPARAM(lp) - fit.x) / fit.scale, (GET_Y_LPARAM(lp) - fit.y) / fit.scale);
             const bool moved = std::fabs(at.X - pointer.mouse.X) + std::fabs(at.Y - pointer.mouse.Y) > 2;
             pointer.mouse = at;
-            if (moved) distractionFree = false;
+            if (moved) menusHidden = false;
             if (message == WM_LBUTTONDOWN) {
                 pointer.focus = -1;
                 for (size_t i = 0; i < pointer.buttons.size(); ++i)
@@ -154,7 +156,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT message, WPARAM wp, LPARAM lp) {
         case WM_SETFOCUS: windowActive = true; redraw(); return 0;
         case WM_KILLFOCUS: windowActive = false; redraw(); return 0;
         case WM_DESTROY:
-            if (run.started()) saveProfile();
+            if (currentRound.started()) saveProfile();
             PostQuitMessage(0);
             return 0;
     }
@@ -197,7 +199,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     if (Gdiplus::GdiplusStartup(&token, &input, nullptr) != Gdiplus::Ok) return 1;
 
     loadProfile();
-    newRun();
+    startRound();
     if (!createWindow(instance, show)) return 1;
 
     MSG m;
