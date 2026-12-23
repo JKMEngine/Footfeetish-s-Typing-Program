@@ -7,7 +7,8 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # Static linking below makes the .exe run without installing anything.
-add_compile_definitions(UNICODE _UNICODE)
+# UNICODE: use the modern text functions of Windows. NOMINMAX: stop Windows from redefining min and max.
+add_compile_definitions(UNICODE _UNICODE NOMINMAX)
 add_executable(TypeTrainer WIN32 src/main.cpp src/app.rc)
 target_link_libraries(TypeTrainer gdiplus shell32 gdi32 user32)
 if(MINGW)

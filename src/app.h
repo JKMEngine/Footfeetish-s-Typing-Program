@@ -1,13 +1,13 @@
 // app.h - what the program is doing right now, and what happens when you press or click something.
 // Nothing here draws. Functions change the variables below, then call redraw() to update the screen.
 #pragma once
-#include <shlobj.h>
 #include <ctime>
 #include <fstream>
 #include "canvas.h"
 #include "profile.h"
 #include "text_generator.h"
 #include "typing_round.h"
+#include <shlobj.h>   // finds the AppData folder
 
 // An enum is a list of named choices.
 // The save file stores the mode as a number (Words = 0, Weak = 1, ...), so add new modes at the end.

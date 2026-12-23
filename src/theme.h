@@ -1,9 +1,6 @@
 // theme.h - every color and size used by the interface.
 // Change values here to restyle the whole app. Colors are 0xRRGGBB.
 #pragma once
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
 #include <windows.h>
 #include <objidl.h>
 #include <algorithm>
