@@ -1,0 +1,17 @@
+# Builds and tests the app on Windows for every push. The .exe is attached to each run.
+name: build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build
+      - run: cmake --build build --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TypeTrainer
+          path: build/Release/TypeTrainer.exe
